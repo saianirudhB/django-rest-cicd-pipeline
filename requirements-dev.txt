@@ -1,0 +1,12 @@
+# Dev / CI-only dependencies (linting, testing). Installed on top of
+# requirements.txt in the `lint` and `test` GitHub Actions jobs -- never
+# installed in the production Docker image.
+-r requirements.txt
+
+pytest==8.3.3
+pytest-django==4.9.0
+pytest-cov==5.0.0
+flake8==7.1.1
+black==24.10.0
+isort==5.13.2
+factory-boy==3.3.1

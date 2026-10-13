@@ -1,0 +1,17 @@
+# Production override, used only on the EC2 host (see the `deploy` job
+# in .github/workflows/ci-cd.yml). Combined with docker-compose.yml via:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.override.yml up -d
+#
+# It replaces the local `build:` instruction with the image that was
+# just pushed to ECR (read from the $IMAGE environment variable, which
+# the deploy job exports before calling `docker compose up`), and drops
+# the host-mapped Postgres port since the database does not need to be
+# reachable from outside the EC2 instance.
+services:
+  web:
+    image: ${IMAGE}
+    build: !reset null
+
+  db:
+    ports: !reset []

@@ -1,0 +1,12 @@
+[tool.black]
+line-length = 110
+target-version = ["py312"]
+extend-exclude = "migrations/"
+
+[tool.isort]
+profile = "black"
+line_length = 110
+skip = ["migrations"]
+known_django = "django"
+known_first_party = ["accounts", "tasks", "core", "config"]
+sections = ["FUTURE", "STDLIB", "DJANGO", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
