@@ -188,11 +188,12 @@ an external contributor never has access to any AWS credential.
 
 The pipeline **runs for real** the moment these are set on the repository (Settings
 → Secrets and variables → Actions). Until then, `lint` and `test` run on every PR/push
-as normal, and `build-and-push`/`deploy` simply have nothing to authenticate against.
+as normal, and `build-and-push`/`deploy` are skipped (not failed) via an `if` guard on
+`vars.AWS_ROLE_ARN`, so the Actions badge stays green on a freshly cloned repo.
 
 | Name | Type | Used for |
 |---|---|---|
-| `AWS_ROLE_ARN` | Secret | The IAM role ARN the workflow assumes via OIDC to push to ECR and read ECR credentials during deploy |
+| `AWS_ROLE_ARN` | Variable | The IAM role ARN the workflow assumes via OIDC to push to ECR and read ECR credentials during deploy. Configured as a repo Variable rather than a Secret — role ARNs aren't sensitive material, and access is actually enforced by the role's own trust policy (scoped to this repo via OIDC), not by hiding the ARN. |
 | `AWS_REGION` | Variable | AWS region, e.g. `eu-west-2` (defaults to `eu-west-2` if unset) |
 | `ECR_REPOSITORY` | Variable | Name of the target ECR repository |
 | `EC2_HOST` | Secret | Public DNS/IP of the EC2 instance to deploy to |
@@ -207,7 +208,7 @@ profile or SSH-side AWS credentials capable of `ecr:GetAuthorizationToken` /
 ### Why OIDC instead of access keys?
 
 The workflow uses `aws-actions/configure-aws-credentials@v4` with
-`role-to-assume: ${{ secrets.AWS_ROLE_ARN }}` and GitHub's OIDC provider, rather than
+`role-to-assume: ${{ vars.AWS_ROLE_ARN }}` and GitHub's OIDC provider, rather than
 storing a long-lived `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` pair as a secret.
 With OIDC, GitHub mints a short-lived, workflow-scoped token that AWS exchanges for
 temporary credentials — there is no standing secret to leak, rotate, or accidentally
